@@ -1,0 +1,10 @@
+# Usa las MISMAS versiones de scikit-learn y numpy que Colab (ver modelo/config.json -> "versiones")
+fastapi>=0.110
+uvicorn>=0.27
+python-multipart
+pandas
+numpy
+scikit-learn
+joblib
+tensorflow   # en Windows/Linux x86; en Raspberry Pi basta: ai-edge-litert
+

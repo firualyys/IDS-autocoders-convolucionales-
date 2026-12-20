@@ -1,0 +1,3 @@
+Descomprime aquí el archivo paquete_despliegue.zip que genera la sección 11 del cuaderno de Colab.
+Deben quedar en esta carpeta: cae.tflite, cae.keras, scaler.joblib, metadata.json, codificador.json,
+config.json y muestra_prueba.csv.

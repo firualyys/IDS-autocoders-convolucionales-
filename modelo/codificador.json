@@ -1,0 +1,98 @@
+{
+ "version": 1,
+ "reglas": {
+  "mbtcp.len": {
+   "tipo": "numerico"
+  },
+  "tcp.connection.syn": {
+   "tipo": "numerico"
+  },
+  "tcp.ack_raw": {
+   "tipo": "numerico"
+  },
+  "tcp.connection.rst": {
+   "tipo": "numerico"
+  },
+  "tcp.flags.ack": {
+   "tipo": "numerico"
+  },
+  "tcp.connection.synack": {
+   "tipo": "numerico"
+  },
+  "tcp.ack": {
+   "tipo": "numerico"
+  },
+  "tcp.seq": {
+   "tipo": "numerico"
+  },
+  "tcp.connection.fin": {
+   "tipo": "numerico"
+  },
+  "mqtt.conack.flags": {
+   "tipo": "categoria",
+   "categorias": {
+    "0": 0,
+    "0x00000000": 1,
+    "1.46107e+06": 2,
+    "1.46138e+06": 3,
+    "1.46159e+06": 4,
+    "1.4712e+06": 5,
+    "1.57436e+06": 6
+   }
+  },
+  "mqtt.conflag.cleansess": {
+   "tipo": "numerico"
+  },
+  "mqtt.topic": {
+   "tipo": "categoria",
+   "categorias": {
+    "0": 0,
+    "Temperature_and_Humidity": 1
+   }
+  },
+  "tcp.len": {
+   "tipo": "numerico"
+  },
+  "tcp.flags": {
+   "tipo": "numerico"
+  },
+  "mqtt.hdrflags": {
+   "tipo": "numerico"
+  },
+  "mqtt.len": {
+   "tipo": "numerico"
+  },
+  "tcp.checksum": {
+   "tipo": "numerico"
+  },
+  "dns.retransmit_request": {
+   "tipo": "numerico"
+  },
+  "udp.stream": {
+   "tipo": "numerico"
+  },
+  "dns.qry.name.len": {
+   "tipo": "categoria",
+   "categorias": {
+    "0": 0,
+    "0.debian.pool.ntp.org": 1,
+    "1": 2,
+    "1.debian.pool.ntp.org": 3,
+    "2.debian.pool.ntp.org": 4,
+    "3.debian.pool.ntp.org": 5,
+    "_googlecast._tcp.local": 6,
+    "null-null.local": 7,
+    "raspberrypi.local": 8
+   }
+  },
+  "icmp.checksum": {
+   "tipo": "numerico"
+  },
+  "arp.opcode": {
+   "tipo": "numerico"
+  },
+  "arp.hw.size": {
+   "tipo": "numerico"
+  }
+ }
+}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Centinela IIoT · Consola del analista</title>
+  <link rel="stylesheet" href="/static/estilos.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca">
+    <svg viewBox="0 0 24 24" class="escudo" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="currentColor" opacity=".9"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke="#0b2545" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <h1>Centinela IIoT</h1>
+      <p>Detección de anomalías de día cero en redes IIoT/MQTT · Autoencoder convolucional explicable</p>
+    </div>
+  </div>
+  <div id="estado" class="estado cargando"><span class="punto"></span><span id="estado-texto">Conectando con el modelo…</span></div>
+</header>
+
+<main>
+  <section class="fila superior">
+    <div class="tarjeta carga">
+      <h2>1. Analizar tráfico</h2>
+      <label id="zona" class="zona" for="archivo">
+        <input type="file" id="archivo" accept=".csv,.pcap,.pcapng,.cap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+        <span id="zona-texto"><b>Arrastra un CSV de flujos o una captura de Wireshark</b> o haz clic para elegirlo<br><small>CSV con columnas de Edge-IIoTset · .pcap / .pcapng (se convierte con tshark)</small></span>
+      </label>
+      <div class="acciones">
+        <label class="campo">Máx. flujos <input type="number" id="max-filas" value="50000" min="1"></label>
+        <button id="btn-analizar" class="primario" disabled>Analizar archivo</button>
+        <button id="btn-muestra" class="secundario" disabled>Usar muestra de prueba</button>
+      </div>
+      <p class="ayuda">El sistema no necesita conocer el ataque: marca como <b>alerta</b> todo flujo cuyo error de reconstrucción supera el umbral τ aprendido solo con tráfico normal.</p>
+    </div>
+    <div class="tarjeta modelo">
+      <h2>Modelo en uso</h2>
+      <dl id="info-modelo"><dt>Estado</dt><dd>—</dd></dl>
+    </div>
+  </section>
+
+  <section class="tarjeta vivo" id="tarjeta-vivo">
+    <div class="vivo-cab">
+      <h2>2. Monitoreo en tiempo real <small>· captura con Wireshark (tshark)</small></h2>
+      <span id="vivo-estado" class="vivo-chip">Detenido</span>
+    </div>
+    <div class="acciones">
+      <label class="campo">Interfaz de red <select id="vivo-if"><option value="">Cargando…</option></select></label>
+      <label class="campo">Filtro de captura <input id="vivo-filtro" class="filtro-bpf" placeholder="opcional, p. ej.: tcp port 1883"></label>
+      <button id="btn-vivo" class="primario" disabled>▶ Iniciar monitoreo</button>
+    </div>
+    <p class="ayuda" id="vivo-ayuda">tshark captura los paquetes de la interfaz elegida y cada segundo el modelo analiza los paquetes nuevos. Las alertas aparecen abajo a medida que llegan.</p>
+    <div id="vivo-mensaje" class="mensaje oculto"></div>
+    <div id="vivo-panel" class="oculto">
+      <div class="kpis" id="vivo-kpis"></div>
+      <div class="tarjeta interior"><h3>Paquetes y alertas por segundo <small class="nota">(últimos 2 minutos)</small></h3><div id="g-vivo" class="grafico"></div></div>
+      <div class="tarjeta interior">
+        <div class="cabecera-tabla"><h3>Alertas en vivo <span id="vivo-n" class="chip">0</span></h3>
+          <div class="filtros"><button id="btn-vivo-limpiar" class="secundario">Limpiar lista</button><button id="btn-vivo-exportar" class="secundario">Exportar CSV</button></div></div>
+        <div class="tabla-contenedor"><table id="tabla-vivo">
+          <thead><tr><th>Hora</th><th>Paquete</th><th>Severidad</th><th>× τ</th><th>Atributo principal</th><th>Causa probable</th></tr></thead>
+          <tbody><tr><td colspan="6" class="nota">Esperando paquetes…</td></tr></tbody></table></div>
+        <p class="nota">Se muestran las 100 alertas más recientes; haz clic en una para ver su explicación. El modelo aprendió el tráfico normal de Edge-IIoTset: en otra red es esperable un mayor número de alertas (cambio de dominio).</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="progreso" class="progreso oculto"><div></div><span>Analizando flujos…</span></div>
+  <div id="mensaje" class="mensaje oculto"></div>
+
+  <section id="resultados" class="oculto">
+    <div id="aviso-captura" class="aviso oculto"></div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="fila graficos">
+      <div class="tarjeta"><h3>¿Qué tan lejos de lo normal está cada flujo?</h3><div id="g-hist" class="grafico"></div>
+        <p class="nota">Error de reconstrucción E en escala log₁₀. La línea discontinua es el umbral τ.</p></div>
+      <div class="tarjeta"><h3>Alertas por causa probable</h3><div id="g-patrones" class="grafico"></div></div>
+    </div>
+
+    <div class="tarjeta">
+      <div class="cabecera-tabla">
+        <h3>Alertas <span id="n-filtradas" class="chip"></span></h3>
+        <div class="filtros">
+          <input id="f-buscar" type="search" placeholder="Buscar atributo, patrón o flujo…">
+          <select id="f-sev"><option value="">Toda severidad</option><option>Alta</option><option>Media</option><option>Baja</option></select>
+          <select id="f-patron"><option value="">Todos los patrones</option></select>
+          <button id="btn-exportar" class="secundario">Exportar CSV</button>
+        </div>
+      </div>
+      <div class="tabla-contenedor">
+        <table id="tabla">
+          <thead><tr><th id="th-flujo">Flujo</th><th>Severidad</th><th>Error E</th><th>× τ</th><th>Atributo principal</th><th>Causa probable</th><th id="th-real">Etiqueta real</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="paginacion"><button id="pag-ant" class="secundario">‹ Anterior</button><span id="pag-info"></span><button id="pag-sig" class="secundario">Siguiente ›</button></div>
+    </div>
+
+    <div id="tarjeta-eval" class="tarjeta oculto">
+      <h3>Evaluación con etiquetas</h3>
+      <p class="nota">El archivo trae la columna <code>Attack_type</code>. En <i>Normal</i>, el porcentaje de alertas es la tasa de falsos positivos (TFP); en los ataques, la tasa de detección.</p>
+      <div id="eval"></div>
+    </div>
+  </section>
+
+  <section class="tarjeta acerca">
+    <h3>Acerca del sistema</h3>
+    <p>Cada flujo se codifica, se reduce a 23 atributos, se normaliza con los rangos del tráfico normal y se organiza en una matriz de 5 × 5. El autoencoder convolucional la reconstruye: el tráfico normal se reconstruye bien y el anómalo no. Si el error <b>E</b> supera <b>τ</b> (percentil 99 del error del tráfico normal de validación) se emite una alerta, explicada por el aporte de cada atributo al error.</p>
+    <p><b>Limitaciones de la versión 1:</b> los ataques de capa de aplicación (inyección SQL, XSS, contraseñas) se detectan poco, porque el modelo no observa el contenido HTTP; la severidad es una heurística (veces que E supera τ); los patrones marcados como <i>orientativos</i> no se evaluaron en el estudio.</p>
+  </section>
+</main>
+
+<aside id="panel" class="panel" aria-hidden="true">
+  <div class="panel-cabecera"><h2 id="panel-titulo">Alerta</h2><button id="panel-cerrar" class="icono" aria-label="Cerrar">✕</button></div>
+  <div id="panel-cuerpo"></div>
+</aside>
+<div id="velo" class="velo"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

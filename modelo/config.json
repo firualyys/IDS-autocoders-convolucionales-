@@ -1,0 +1,36 @@
+{
+  "nombre": "IDS no supervisado IIoT/MQTT – autoencoder convolucional",
+  "version_modelo": "1.0",
+  "fecha_exportacion": "2026-12-19T18:22:38",
+  "tau": 3.674459492231108e-07,
+  "percentil_umbral": 99,
+  "n": 5,
+  "k": 23,
+  "parametros": 153305,
+  "metricas_referencia": {
+    "TFP_%": 1.022,
+    "deteccion_por_clase": {
+      "Backdoor": 0.5103,
+      "DDoS_HTTP": 0.352,
+      "DDoS_ICMP": 1.0,
+      "DDoS_TCP": 1.0,
+      "DDoS_UDP": 1.0,
+      "Fingerprinting": 0.8417,
+      "MITM": 1.0,
+      "Password": 0.1823,
+      "Port_Scanning": 0.9982,
+      "Ransomware": 0.4093,
+      "SQL_injection": 0.1741,
+      "Uploading": 0.3058,
+      "Vulnerability_scanner": 0.8359,
+      "XSS": 0.1717
+    }
+  },
+  "versiones": {
+    "python": "3.13.18",
+    "tensorflow": "2.22.0",
+    "scikit_learn": "1.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3"
+  }
+}
